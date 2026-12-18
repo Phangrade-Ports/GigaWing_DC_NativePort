@@ -1,6 +1,6 @@
 ﻿# Giga Wing: disc regions
 
-The port is built from the Europe `T7008D 50` V1.000 disc. Every retail disc catalogued so far is listed below with what the port does
+Since `v0.1.1-preview` the port supports the Europe `T7008D 50` V1.000, USA `T1209N` V1.000 and Japan `T1208M` V1.001 discs. Every retail disc catalogued so far is listed below with what the port does
 with it. Setup refuses any disc not marked supported with exit code 5, naming the supported discs.
 
 Sources: `(local audit archive)`, `regions.json` and `disc-manifests.json`
@@ -12,8 +12,23 @@ on 2026-12-17 so the region record lives in the repository.
 | Disc | Product | Supported by this port |
 |---|---|---|
 | Europe (PAL), primary | `T7008D 50` | Yes: the port's translation |
-| USA (NTSC-U) | `T1209N` | **No.** Relocated executable (12.65% same offsets, 99% of blocks found with RAM addresses masked): needs its own function map and translation |
-| Japan (NTSC-J) | `T1208M` V1.001 | **No.** Relocated executable: needs its own translation |
+| USA (NTSC-U) | `T1209N` V1.000 | **Yes, since `v0.1.1-preview`:** its own translation and build (the executable is relocated: 12.65% same offsets, 99% of blocks found with RAM addresses masked) |
+| Japan (NTSC-J) | `T1208M` V1.001 | **Yes, since `v0.1.1-preview`:** its own translation and build (relocated executable) |
+| Japan Taikenban (demo) | `6107358` | No |
+
+### How the regions ship
+
+The USA and Japan executables are relocated against Europe, so one translation cannot serve all three discs. The release package holds one build per disc: `variants.json` at its top and `runtime/Europe`, `runtime/USA` and `runtime/Japan`, each with its own `port.exe` and `SDL3.dll`. Phangrade matches the disc's product number and region to a build and tries the next build if one refuses with exit 5. Run by hand, a build given another region's disc, or another game's disc, exits 5 with a message naming the three supported discs.
+
+| Region | Build | Translated functions | Real-time replay at 2560x1600 (slowest 1% of frames, frames late) | Audio underruns |
+|---|---|---|---|---|
+| Europe `T7008D 50` | `runtime/Europe/port.exe` | unchanged from `v0.1.0-preview`: identical frames and audio on the same replay | 5.53 ms, 0 of 2195 | 0 |
+| USA `T1209N` | `runtime/USA/port.exe` | 4446 (4244 pass, 99 pass at the time cap, 99 fail, 4 not translated) | 5.38 ms, 0 of 2191 | 0 |
+| Japan `T1208M` | `runtime/Japan/port.exe` | 4447 (4242 pass, 98 pass at the time cap, 103 fail, 4 not translated) | 5.72 ms, 0 of 2186 | 0 |
+
+Checked for each region: boot, title, main menu, story intro and Stage 1, with no crashes and no missing functions. Not checked yet: Stages 2 to 7 on USA and Japan (including the Stage 5 boss), two-player play, and how the picture and sound look and feel in a window.
+
+The online add-on (`ONLINE` on the main menu) is Europe only for now. On USA and Japan, several of its hooks sit at other addresses and have not been mapped and checked yet.
 
 ## Catalog entries (copied unchanged)
 
@@ -116,19 +131,19 @@ on 2026-12-17 so the region record lives in the repository.
 
 ## Region comparison (copied from `(local audit archive)`)
 
-### Giga Wing on Dreamcast â€” Europe, USA, Japan, Taikenban
+### Giga Wing on Dreamcast — Europe, USA, Japan, Taikenban
 
-**Europe vs USA** Â· **1,354,987 differing bytes** in the main executable, 2,904 identical files and 34 modified files.
+**Europe vs USA** · **1,354,987 differing bytes** in the main executable, 2,904 identical files and 34 modified files.
 
-**Europe vs Japan** Â· **1,356,064 differing bytes** in the main executable, 2,903 identical files and 34 modified files.
+**Europe vs Japan** · **1,356,064 differing bytes** in the main executable, 2,903 identical files and 34 modified files.
 
-**Europe vs Taikenban** Â· **1,355,438 differing bytes** in the main executable, 2,903 identical files and 34 modified files.
+**Europe vs Taikenban** · **1,355,438 differing bytes** in the main executable, 2,903 identical files and 34 modified files.
 
-**USA vs Japan** Â· **1,259,391 differing bytes** in the main executable, 2,930 identical files and 7 modified files.
+**USA vs Japan** · **1,259,391 differing bytes** in the main executable, 2,930 identical files and 7 modified files.
 
-**USA vs Taikenban** Â· **1,245,324 differing bytes** in the main executable, 2,930 identical files and 7 modified files.
+**USA vs Taikenban** · **1,245,324 differing bytes** in the main executable, 2,930 identical files and 7 modified files.
 
-**Japan vs Taikenban** Â· **1,240,739 differing bytes** in the main executable, 2,936 identical files and 1 modified files.
+**Japan vs Taikenban** · **1,240,739 differing bytes** in the main executable, 2,936 identical files and 1 modified files.
 
 This static comparison covers the builds identified below. Gameplay and cross-region save loading have not been tested.
 
@@ -165,34 +180,34 @@ Each entry gives the track type, start LBA and stored sectors. Counts exclude an
 
 | Track | Europe | USA | Japan | Taikenban |
 | --- | --- | --- | --- | --- |
-| 01 | Data Â· 0 Â· 524 Ã— 2,352 | Data Â· 0 Â· 524 Ã— 2,352 | Data Â· 0 Â· 524 Ã— 2,352 | Data Â· 0 Â· 524 Ã— 2,352 |
-| 02 | Audio Â· 674 Â· 6,100 Ã— 2,352 | Audio Â· 674 Â· 676 Ã— 2,352 | Audio Â· 674 Â· 1,210 Ã— 2,352 | Audio Â· 674 Â· 1,210 Ã— 2,352 |
-| 03 | Data Â· 45,000 Â· 266,306 Ã— 2,352 | Data Â· 45,000 Â· 255,363 Ã— 2,352 | Data Â· 45,000 Â· 255,450 Ã— 2,352 | Data Â· 45,000 Â· 255,450 Ã— 2,352 |
-| 04 | Audio Â· 311,456 Â· 590 Ã— 2,352 | Audio Â· 300,513 Â· 590 Ã— 2,352 | Audio Â· 300,600 Â· 590 Ã— 2,352 | Audio Â· 300,600 Â· 590 Ã— 2,352 |
-| 05 | Audio Â· 312,046 Â· 9,995 Ã— 2,352 | Audio Â· 301,103 Â· 9,995 Ã— 2,352 | Audio Â· 301,190 Â· 9,995 Ã— 2,352 | Audio Â· 301,190 Â· 9,995 Ã— 2,352 |
-| 06 | Audio Â· 322,041 Â· 3,433 Ã— 2,352 | Audio Â· 311,098 Â· 3,433 Ã— 2,352 | Audio Â· 311,185 Â· 3,433 Ã— 2,352 | Audio Â· 311,185 Â· 3,433 Ã— 2,352 |
-| 07 | Audio Â· 325,474 Â· 11,619 Ã— 2,352 | Audio Â· 314,531 Â· 11,619 Ã— 2,352 | Audio Â· 314,618 Â· 11,619 Ã— 2,352 | Audio Â· 314,618 Â· 11,619 Ã— 2,352 |
-| 08 | Audio Â· 337,093 Â· 2,302 Ã— 2,352 | Audio Â· 326,150 Â· 2,302 Ã— 2,352 | Audio Â· 326,237 Â· 2,302 Ã— 2,352 | Audio Â· 326,237 Â· 2,302 Ã— 2,352 |
-| 09 | Audio Â· 339,395 Â· 3,425 Ã— 2,352 | Audio Â· 328,452 Â· 3,425 Ã— 2,352 | Audio Â· 328,539 Â· 3,425 Ã— 2,352 | Audio Â· 328,539 Â· 3,425 Ã— 2,352 |
-| 10 | Audio Â· 342,820 Â· 4,937 Ã— 2,352 | Audio Â· 331,877 Â· 4,937 Ã— 2,352 | Audio Â· 331,964 Â· 4,937 Ã— 2,352 | Audio Â· 331,964 Â· 4,937 Ã— 2,352 |
-| 11 | Data Â· 347,832 Â· 201,543 Ã— 2,352 | Audio Â· 336,814 Â· 11,619 Ã— 2,352 | Audio Â· 336,901 Â· 11,619 Ã— 2,352 | Audio Â· 336,901 Â· 11,619 Ã— 2,352 |
-| 12 | â€” | Data Â· 348,508 Â· 200,867 Ã— 2,352 | Data Â· 348,595 Â· 200,780 Ã— 2,352 | Data Â· 348,595 Â· 200,780 Ã— 2,352 |
+| 01 | Data · 0 · 524 × 2,352 | Data · 0 · 524 × 2,352 | Data · 0 · 524 × 2,352 | Data · 0 · 524 × 2,352 |
+| 02 | Audio · 674 · 6,100 × 2,352 | Audio · 674 · 676 × 2,352 | Audio · 674 · 1,210 × 2,352 | Audio · 674 · 1,210 × 2,352 |
+| 03 | Data · 45,000 · 266,306 × 2,352 | Data · 45,000 · 255,363 × 2,352 | Data · 45,000 · 255,450 × 2,352 | Data · 45,000 · 255,450 × 2,352 |
+| 04 | Audio · 311,456 · 590 × 2,352 | Audio · 300,513 · 590 × 2,352 | Audio · 300,600 · 590 × 2,352 | Audio · 300,600 · 590 × 2,352 |
+| 05 | Audio · 312,046 · 9,995 × 2,352 | Audio · 301,103 · 9,995 × 2,352 | Audio · 301,190 · 9,995 × 2,352 | Audio · 301,190 · 9,995 × 2,352 |
+| 06 | Audio · 322,041 · 3,433 × 2,352 | Audio · 311,098 · 3,433 × 2,352 | Audio · 311,185 · 3,433 × 2,352 | Audio · 311,185 · 3,433 × 2,352 |
+| 07 | Audio · 325,474 · 11,619 × 2,352 | Audio · 314,531 · 11,619 × 2,352 | Audio · 314,618 · 11,619 × 2,352 | Audio · 314,618 · 11,619 × 2,352 |
+| 08 | Audio · 337,093 · 2,302 × 2,352 | Audio · 326,150 · 2,302 × 2,352 | Audio · 326,237 · 2,302 × 2,352 | Audio · 326,237 · 2,302 × 2,352 |
+| 09 | Audio · 339,395 · 3,425 × 2,352 | Audio · 328,452 · 3,425 × 2,352 | Audio · 328,539 · 3,425 × 2,352 | Audio · 328,539 · 3,425 × 2,352 |
+| 10 | Audio · 342,820 · 4,937 × 2,352 | Audio · 331,877 · 4,937 × 2,352 | Audio · 331,964 · 4,937 × 2,352 | Audio · 331,964 · 4,937 × 2,352 |
+| 11 | Data · 347,832 · 201,543 × 2,352 | Audio · 336,814 · 11,619 × 2,352 | Audio · 336,901 · 11,619 × 2,352 | Audio · 336,901 · 11,619 × 2,352 |
+| 12 | — | Data · 348,508 · 200,867 × 2,352 | Data · 348,595 · 200,780 × 2,352 | Data · 348,595 · 200,780 × 2,352 |
 
 ##### CD audio
 
 Hashes cover raw stored audio including stored pregaps. Different boundaries can change a hash even when the recordings match.
 
-**Europe vs USA** Â· 7 matching audio tracks (04, 05, 06, 07, 08, 09, 10).
+**Europe vs USA** · 7 matching audio tracks (04, 05, 06, 07, 08, 09, 10).
 
-**Europe vs Japan** Â· 7 matching audio tracks (04, 05, 06, 07, 08, 09, 10).
+**Europe vs Japan** · 7 matching audio tracks (04, 05, 06, 07, 08, 09, 10).
 
-**Europe vs Taikenban** Â· 7 matching audio tracks (04, 05, 06, 07, 08, 09, 10).
+**Europe vs Taikenban** · 7 matching audio tracks (04, 05, 06, 07, 08, 09, 10).
 
-**USA vs Japan** Â· 8 matching audio tracks (04, 05, 06, 07, 08, 09, 10, 11).
+**USA vs Japan** · 8 matching audio tracks (04, 05, 06, 07, 08, 09, 10, 11).
 
-**USA vs Taikenban** Â· 8 matching audio tracks (04, 05, 06, 07, 08, 09, 10, 11).
+**USA vs Taikenban** · 8 matching audio tracks (04, 05, 06, 07, 08, 09, 10, 11).
 
-**Japan vs Taikenban** Â· 9 matching audio tracks (02, 04, 05, 06, 07, 08, 09, 10, 11).
+**Japan vs Taikenban** · 9 matching audio tracks (02, 04, 05, 06, 07, 08, 09, 10, 11).
 
 | Build | Track | Stored pregap | SHA-256 |
 | --- | --- | --- | --- |
@@ -307,7 +322,7 @@ Paths are paired without regard to case where each spelling is unique. Identical
 | `.htm` | 1,121 | 1,125 | 0 | 1 | 0 | 0 / 0 | 0 |
 | `.txt` | 384 | 416 | 1 | 2 | 0 | 0 / 0 | 0 |
 
-**Only in Europe** Â· `LOGO2.PVR`, `PAL_MENU.PVR`, `ST1/CAPLOGO1E.PVR`.
+**Only in Europe** · `LOGO2.PVR`, `PAL_MENU.PVR`, `ST1/CAPLOGO1E.PVR`.
 
 **Embedded textures.** Across 30 changed pairs with GVRT or PVRT headers, 72 chunks match byte for byte within the same files out of 102 on the left and 102 on the right.
 
@@ -322,22 +337,22 @@ The 16 largest changes by differing byte count out of 34 modified files.
 
 | Path on left | Left bytes | Right bytes | Differing bytes | Decoded AKLZ differences |
 | --- | --- | --- | --- | --- |
-| `1ST_READ.BIN` | 1,551,232 | 1,539,136 | 1,354,987 | â€” |
-| `ST6/END1.PVR` | 524,320 | 699,068 | 693,618 | â€” |
-| `ST7/END1.PVR` | 524,320 | 699,068 | 693,618 | â€” |
-| `ST8/END1.PVR` | 524,320 | 699,068 | 693,618 | â€” |
-| `ST9/END1.PVR` | 524,320 | 699,068 | 693,618 | â€” |
-| `ST6/END10.PVR` | 524,320 | 699,068 | 692,223 | â€” |
-| `ST7/END10.PVR` | 524,320 | 699,068 | 692,223 | â€” |
-| `ST8/END10.PVR` | 524,320 | 699,068 | 692,223 | â€” |
-| `ST9/END10.PVR` | 524,320 | 699,068 | 692,223 | â€” |
-| `ST1/MENU2.PVR` | 131,088 | 131,104 | 122,627 | â€” |
-| `ST1/MENU1.PVR` | 131,088 | 131,104 | 121,899 | â€” |
-| `ST1/FONT03.PVR` | 18,464 | 23,936 | 23,723 | â€” |
-| `ST2/FONT03.PVR` | 18,464 | 23,936 | 23,723 | â€” |
-| `ST3/FONT03.PVR` | 18,464 | 23,936 | 23,723 | â€” |
-| `ST4/FONT03.PVR` | 18,464 | 23,936 | 23,723 | â€” |
-| `ST5/FONT03.PVR` | 18,464 | 23,936 | 23,723 | â€” |
+| `1ST_READ.BIN` | 1,551,232 | 1,539,136 | 1,354,987 | — |
+| `ST6/END1.PVR` | 524,320 | 699,068 | 693,618 | — |
+| `ST7/END1.PVR` | 524,320 | 699,068 | 693,618 | — |
+| `ST8/END1.PVR` | 524,320 | 699,068 | 693,618 | — |
+| `ST9/END1.PVR` | 524,320 | 699,068 | 693,618 | — |
+| `ST6/END10.PVR` | 524,320 | 699,068 | 692,223 | — |
+| `ST7/END10.PVR` | 524,320 | 699,068 | 692,223 | — |
+| `ST8/END10.PVR` | 524,320 | 699,068 | 692,223 | — |
+| `ST9/END10.PVR` | 524,320 | 699,068 | 692,223 | — |
+| `ST1/MENU2.PVR` | 131,088 | 131,104 | 122,627 | — |
+| `ST1/MENU1.PVR` | 131,088 | 131,104 | 121,899 | — |
+| `ST1/FONT03.PVR` | 18,464 | 23,936 | 23,723 | — |
+| `ST2/FONT03.PVR` | 18,464 | 23,936 | 23,723 | — |
+| `ST3/FONT03.PVR` | 18,464 | 23,936 | 23,723 | — |
+| `ST4/FONT03.PVR` | 18,464 | 23,936 | 23,723 | — |
+| `ST5/FONT03.PVR` | 18,464 | 23,936 | 23,723 | — |
 
 ##### Europe vs Japan
 
@@ -394,7 +409,7 @@ The 16 largest changes by differing byte count out of 34 modified files.
 | `.htm` | 1,121 | 1,121 | 1 | 0 | 0 | 0 / 0 | 0 |
 | `.txt` | 384 | 344 | 0 | 3 | 0 | 0 / 0 | 0 |
 
-**Only in Europe** Â· `LOGO2.PVR`, `PAL_MENU.PVR`, `ST1/CAPLOG1E.PVR`, `ST1/CAPLOGO1E.PVR`.
+**Only in Europe** · `LOGO2.PVR`, `PAL_MENU.PVR`, `ST1/CAPLOG1E.PVR`, `ST1/CAPLOGO1E.PVR`.
 
 **Embedded textures.** Across 30 changed pairs with GVRT or PVRT headers, 72 chunks match byte for byte within the same files out of 102 on the left and 102 on the right.
 
@@ -410,22 +425,22 @@ The 16 largest changes by differing byte count out of 34 modified files.
 
 | Path on left | Left bytes | Right bytes | Differing bytes | Decoded AKLZ differences |
 | --- | --- | --- | --- | --- |
-| `1ST_READ.BIN` | 1,551,232 | 1,537,280 | 1,356,064 | â€” |
-| `ST6/END1.PVR` | 524,320 | 699,068 | 693,618 | â€” |
-| `ST7/END1.PVR` | 524,320 | 699,068 | 693,618 | â€” |
-| `ST8/END1.PVR` | 524,320 | 699,068 | 693,618 | â€” |
-| `ST9/END1.PVR` | 524,320 | 699,068 | 693,618 | â€” |
-| `ST6/END10.PVR` | 524,320 | 699,068 | 692,223 | â€” |
-| `ST7/END10.PVR` | 524,320 | 699,068 | 692,223 | â€” |
-| `ST8/END10.PVR` | 524,320 | 699,068 | 692,223 | â€” |
-| `ST9/END10.PVR` | 524,320 | 699,068 | 692,223 | â€” |
-| `ST1/MENU2.PVR` | 131,088 | 131,104 | 122,621 | â€” |
-| `ST1/MENU1.PVR` | 131,088 | 131,104 | 121,922 | â€” |
-| `ST1/FONT03.PVR` | 18,464 | 23,936 | 23,723 | â€” |
-| `ST2/FONT03.PVR` | 18,464 | 23,936 | 23,723 | â€” |
-| `ST3/FONT03.PVR` | 18,464 | 23,936 | 23,723 | â€” |
-| `ST4/FONT03.PVR` | 18,464 | 23,936 | 23,723 | â€” |
-| `ST5/FONT03.PVR` | 18,464 | 23,936 | 23,723 | â€” |
+| `1ST_READ.BIN` | 1,551,232 | 1,537,280 | 1,356,064 | — |
+| `ST6/END1.PVR` | 524,320 | 699,068 | 693,618 | — |
+| `ST7/END1.PVR` | 524,320 | 699,068 | 693,618 | — |
+| `ST8/END1.PVR` | 524,320 | 699,068 | 693,618 | — |
+| `ST9/END1.PVR` | 524,320 | 699,068 | 693,618 | — |
+| `ST6/END10.PVR` | 524,320 | 699,068 | 692,223 | — |
+| `ST7/END10.PVR` | 524,320 | 699,068 | 692,223 | — |
+| `ST8/END10.PVR` | 524,320 | 699,068 | 692,223 | — |
+| `ST9/END10.PVR` | 524,320 | 699,068 | 692,223 | — |
+| `ST1/MENU2.PVR` | 131,088 | 131,104 | 122,621 | — |
+| `ST1/MENU1.PVR` | 131,088 | 131,104 | 121,922 | — |
+| `ST1/FONT03.PVR` | 18,464 | 23,936 | 23,723 | — |
+| `ST2/FONT03.PVR` | 18,464 | 23,936 | 23,723 | — |
+| `ST3/FONT03.PVR` | 18,464 | 23,936 | 23,723 | — |
+| `ST4/FONT03.PVR` | 18,464 | 23,936 | 23,723 | — |
+| `ST5/FONT03.PVR` | 18,464 | 23,936 | 23,723 | — |
 
 ##### Europe vs Taikenban
 
@@ -482,7 +497,7 @@ The 16 largest changes by differing byte count out of 34 modified files.
 | `.htm` | 1,121 | 1,121 | 1 | 0 | 0 | 0 / 0 | 0 |
 | `.txt` | 384 | 344 | 0 | 3 | 0 | 0 / 0 | 0 |
 
-**Only in Europe** Â· `LOGO2.PVR`, `PAL_MENU.PVR`, `ST1/CAPLOG1E.PVR`, `ST1/CAPLOGO1E.PVR`.
+**Only in Europe** · `LOGO2.PVR`, `PAL_MENU.PVR`, `ST1/CAPLOG1E.PVR`, `ST1/CAPLOGO1E.PVR`.
 
 **Embedded textures.** Across 30 changed pairs with GVRT or PVRT headers, 72 chunks match byte for byte within the same files out of 102 on the left and 102 on the right.
 
@@ -498,22 +513,22 @@ The 16 largest changes by differing byte count out of 34 modified files.
 
 | Path on left | Left bytes | Right bytes | Differing bytes | Decoded AKLZ differences |
 | --- | --- | --- | --- | --- |
-| `1ST_READ.BIN` | 1,551,232 | 1,536,928 | 1,355,438 | â€” |
-| `ST6/END1.PVR` | 524,320 | 699,068 | 693,618 | â€” |
-| `ST7/END1.PVR` | 524,320 | 699,068 | 693,618 | â€” |
-| `ST8/END1.PVR` | 524,320 | 699,068 | 693,618 | â€” |
-| `ST9/END1.PVR` | 524,320 | 699,068 | 693,618 | â€” |
-| `ST6/END10.PVR` | 524,320 | 699,068 | 692,223 | â€” |
-| `ST7/END10.PVR` | 524,320 | 699,068 | 692,223 | â€” |
-| `ST8/END10.PVR` | 524,320 | 699,068 | 692,223 | â€” |
-| `ST9/END10.PVR` | 524,320 | 699,068 | 692,223 | â€” |
-| `ST1/MENU2.PVR` | 131,088 | 131,104 | 122,621 | â€” |
-| `ST1/MENU1.PVR` | 131,088 | 131,104 | 121,922 | â€” |
-| `ST1/FONT03.PVR` | 18,464 | 23,936 | 23,723 | â€” |
-| `ST2/FONT03.PVR` | 18,464 | 23,936 | 23,723 | â€” |
-| `ST3/FONT03.PVR` | 18,464 | 23,936 | 23,723 | â€” |
-| `ST4/FONT03.PVR` | 18,464 | 23,936 | 23,723 | â€” |
-| `ST5/FONT03.PVR` | 18,464 | 23,936 | 23,723 | â€” |
+| `1ST_READ.BIN` | 1,551,232 | 1,536,928 | 1,355,438 | — |
+| `ST6/END1.PVR` | 524,320 | 699,068 | 693,618 | — |
+| `ST7/END1.PVR` | 524,320 | 699,068 | 693,618 | — |
+| `ST8/END1.PVR` | 524,320 | 699,068 | 693,618 | — |
+| `ST9/END1.PVR` | 524,320 | 699,068 | 693,618 | — |
+| `ST6/END10.PVR` | 524,320 | 699,068 | 692,223 | — |
+| `ST7/END10.PVR` | 524,320 | 699,068 | 692,223 | — |
+| `ST8/END10.PVR` | 524,320 | 699,068 | 692,223 | — |
+| `ST9/END10.PVR` | 524,320 | 699,068 | 692,223 | — |
+| `ST1/MENU2.PVR` | 131,088 | 131,104 | 122,621 | — |
+| `ST1/MENU1.PVR` | 131,088 | 131,104 | 121,922 | — |
+| `ST1/FONT03.PVR` | 18,464 | 23,936 | 23,723 | — |
+| `ST2/FONT03.PVR` | 18,464 | 23,936 | 23,723 | — |
+| `ST3/FONT03.PVR` | 18,464 | 23,936 | 23,723 | — |
+| `ST4/FONT03.PVR` | 18,464 | 23,936 | 23,723 | — |
+| `ST5/FONT03.PVR` | 18,464 | 23,936 | 23,723 | — |
 
 ##### USA vs Japan
 
@@ -570,7 +585,7 @@ The 16 largest changes by differing byte count out of 34 modified files.
 | `.htm` | 1,125 | 1,121 | 0 | 1 | 0 | 0 / 0 | 0 |
 | `.txt` | 416 | 344 | 0 | 3 | 0 | 0 / 0 | 0 |
 
-**Only in USA** Â· `ST1/CAPLOG1E.PVR`.
+**Only in USA** · `ST1/CAPLOG1E.PVR`.
 
 **Embedded textures.** Across 2 changed pairs with GVRT or PVRT headers, 0 chunks match byte for byte within the same files out of 2 on the left and 2 on the right.
 
@@ -584,13 +599,13 @@ The 16 largest changes by differing byte count out of 34 modified files.
 
 | Path on left | Left bytes | Right bytes | Differing bytes | Decoded AKLZ differences |
 | --- | --- | --- | --- | --- |
-| `1ST_READ.BIN` | 1,539,136 | 1,537,280 | 1,259,391 | â€” |
-| `ST1/MENU2.PVR` | 131,104 | 131,104 | 3,714 | â€” |
-| `ST1/MENU1.PVR` | 131,104 | 131,104 | 3,511 | â€” |
-| `DPWWW/INDEX.HTM` | 1,125 | 1,121 | 398 | â€” |
-| `Track 01/ABSTRACT.TXT` | 256 | 164 | 252 | â€” |
-| `Track 01/BIBLIOGR.TXT` | 60 | 103 | 100 | â€” |
-| `Track 01/COPYRIGH.TXT` | 100 | 77 | 90 | â€” |
+| `1ST_READ.BIN` | 1,539,136 | 1,537,280 | 1,259,391 | — |
+| `ST1/MENU2.PVR` | 131,104 | 131,104 | 3,714 | — |
+| `ST1/MENU1.PVR` | 131,104 | 131,104 | 3,511 | — |
+| `DPWWW/INDEX.HTM` | 1,125 | 1,121 | 398 | — |
+| `Track 01/ABSTRACT.TXT` | 256 | 164 | 252 | — |
+| `Track 01/BIBLIOGR.TXT` | 60 | 103 | 100 | — |
+| `Track 01/COPYRIGH.TXT` | 100 | 77 | 90 | — |
 
 ##### USA vs Taikenban
 
@@ -647,7 +662,7 @@ The 16 largest changes by differing byte count out of 34 modified files.
 | `.htm` | 1,125 | 1,121 | 0 | 1 | 0 | 0 / 0 | 0 |
 | `.txt` | 416 | 344 | 0 | 3 | 0 | 0 / 0 | 0 |
 
-**Only in USA** Â· `ST1/CAPLOG1E.PVR`.
+**Only in USA** · `ST1/CAPLOG1E.PVR`.
 
 **Embedded textures.** Across 2 changed pairs with GVRT or PVRT headers, 0 chunks match byte for byte within the same files out of 2 on the left and 2 on the right.
 
@@ -661,13 +676,13 @@ The 16 largest changes by differing byte count out of 34 modified files.
 
 | Path on left | Left bytes | Right bytes | Differing bytes | Decoded AKLZ differences |
 | --- | --- | --- | --- | --- |
-| `1ST_READ.BIN` | 1,539,136 | 1,536,928 | 1,245,324 | â€” |
-| `ST1/MENU2.PVR` | 131,104 | 131,104 | 3,714 | â€” |
-| `ST1/MENU1.PVR` | 131,104 | 131,104 | 3,511 | â€” |
-| `DPWWW/INDEX.HTM` | 1,125 | 1,121 | 398 | â€” |
-| `Track 01/ABSTRACT.TXT` | 256 | 164 | 252 | â€” |
-| `Track 01/BIBLIOGR.TXT` | 60 | 103 | 100 | â€” |
-| `Track 01/COPYRIGH.TXT` | 100 | 77 | 90 | â€” |
+| `1ST_READ.BIN` | 1,539,136 | 1,536,928 | 1,245,324 | — |
+| `ST1/MENU2.PVR` | 131,104 | 131,104 | 3,714 | — |
+| `ST1/MENU1.PVR` | 131,104 | 131,104 | 3,511 | — |
+| `DPWWW/INDEX.HTM` | 1,125 | 1,121 | 398 | — |
+| `Track 01/ABSTRACT.TXT` | 256 | 164 | 252 | — |
+| `Track 01/BIBLIOGR.TXT` | 60 | 103 | 100 | — |
+| `Track 01/COPYRIGH.TXT` | 100 | 77 | 90 | — |
 
 ##### Japan vs Taikenban
 
@@ -728,7 +743,7 @@ The 16 largest changes by differing byte count out of 34 modified files.
 
 | Path on left | Left bytes | Right bytes | Differing bytes | Decoded AKLZ differences |
 | --- | --- | --- | --- | --- |
-| `1ST_READ.BIN` | 1,537,280 | 1,536,928 | 1,240,739 | â€” |
+| `1ST_READ.BIN` | 1,537,280 | 1,536,928 | 1,240,739 | — |
 
 #### Executables and code
 
@@ -752,7 +767,7 @@ Byte counts include any unmatched tail. Moving a block can change many positions
 
 | Field | Europe | USA | Japan | Taikenban |
 | --- | --- | --- | --- | --- |
-| Entry point | â€” | â€” | â€” | â€” |
+| Entry point | — | — | — | — |
 | SDK / library builds | Shinobi Ver 1.42, bu Ver 1.44, gdFs Ver 1.07, pd Ver 1.46, syStart Ver 1.07 | Shinobi Ver 1.42, bu Ver 1.44, gdFs Ver 1.07, pd Ver 1.46, syStart Ver 1.07 | Shinobi Ver 1.42, bu Ver 1.44, gdFs Ver 1.07, pd Ver 1.46, syStart Ver 1.07 | Shinobi Ver 1.42, bu Ver 1.44, gdFs Ver 1.07, pd Ver 1.46, syStart Ver 1.07 |
 
 Each non-overlapping 32-byte block unique among the left file's blocks is searched at every even offset on the right. Only unique matches count. These cover both code and data.
